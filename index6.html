@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzaria Sabor De Minas | A Melhor Pizza Gourmet de Contagem</title>
+    <!-- Favicon: Emoji de Pizza 🍕 (usando Data URI) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍕</text></svg>">
+    <!-- Carregando Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração de Fonte Inter e Cores Premium -->
+    <style>
+        /* Importação das fontes Inter (Corpo) e Oswald (Títulos) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Oswald:wght@200..700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f8f8; /* Fundo muito levemente cinza */
+            scroll-behavior: smooth;
+        }
+        /* Cores de Branding: Vermelho Vinho (Premium Red) e Dourado (Accent Gold) */
+        .premium-red { background-color: #8B0000; } /* Vermelho mais profundo e elegante */
+        .premium-red-text { color: #8B0000; }
+        .accent-gold { color: #FFD700; } 
+        .accent-gold-bg { background-color: #FFD700; }
+        .oswald { font-family: 'Oswald', sans-serif; }
+        
+        /* Estilo para a imagem de fundo da seção Hero */
+        #hero {
+            /* Imagem de pizza gourmet (URL de alta qualidade) */
+            padding-top: 6rem; /* Aumenta o padding para compensar a navbar */
+            padding-bottom: 6rem;
+            /* Usamos a imagem de pizza gourmet sugerida */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), url('https://images.unsplash.com/photo-1574126154517-d1e0d89ef734?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            min-height: 80vh; /* Garante que a seção Hero seja alta em todos os dispositivos */
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Estilos para a linha de destaque dos títulos das seções */
+        .section-title {
+            position: relative;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px; /* Largura fixa para um toque profissional */
+            height: 4px;
+            background-color: #FFD700;
+            border-radius: 2px;
+        }
+
+        /* Estilo para o botão flutuante do WhatsApp */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            cursor: pointer;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #25D366; /* Cor oficial do WhatsApp */
+            color: white;
+            border-radius: 50%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s;
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(37, 211, 102, 0.8);
+        }
+        .whatsapp-icon {
+            font-size: 30px;
+        }
+        
+        /* Estilos para os Modais */
+        #menu-modal.hidden, #drinks-modal.hidden {
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #menu-modal, #drinks-modal {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        
+        /* Cor para os preços em Ofertas Especiais */
+        .oferta-price-color {
+            color: #8B0000; /* premium-red */
+        }
+        /* Estilo para a Navbar fixa */
+        #navbar {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <script>
+        // Número de telefone para o WhatsApp
+        const whatsappNumber = "5531995500122";
+        function openWhatsApp(message = "Olá, gostaria de fazer um pedido de pizza!") {
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
+        }
+
+        function debounce(func, timeout = 300){
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => { func.apply(this, args); }, timeout);
+            };
+        }
+
+        // Função para alternar o menu mobile off-canvas
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu-drawer');
+            const isHidden = menu.classList.contains('translate-x-full');
+
+            if (isHidden) {
+                menu.classList.remove('translate-x-full');
+                document.body.style.overflow = 'hidden'; // Evita a rolagem do fundo
+            } else {
+                menu.classList.add('translate-x-full');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+
+        // Ajusta a largura do iframe do mapa para ser responsiva
+        function adjustMapWidth() {
+            const mapContainer = document.getElementById('map-container');
+            const iframe = document.getElementById('google-map');
+            if (mapContainer && iframe) {
+                // Altura fixa para ser responsiva e profissional
+                const height = window.innerWidth < 768 ?
+                '300px' : (mapContainer.offsetWidth * 0.6) + 'px'; // 60% da largura em desktop
+                iframe.style.width = '100%';
+                iframe.style.height = height;
+            }
+        }
+
+        window.addEventListener('load', adjustMapWidth);
+        window.addEventListener('resize', debounce(adjustMapWidth));
+        
+        // --- DADOS DO CARDÁPIO DE PIZZAS PARA O MODAL ---
+        const TRADICIONAL_PRICES = { brotinho: "38,00", media: "54,00", grande: "68,00", gigante: "77,00" };
+        const PREMIUM_PRICES = { brotinho: "42,00", media: "65,00", grande: "82,00", gigante: "95,00" };
+        const ESPECIAL_PRICES = { brotinho: "45,00", media: "68,00", grande: "85,00", gigante: "98,00" };
+        const fullMenuData = [
+            {
+                category: "PIZZAS TRADICIONAIS",
+                style: "text-red-700 border-red-500",
+                priceInfo: TRADICIONAL_PRICES,
+                items: [
+                { name: "01. CALABRESA", desc: "Mussarela, molho ao sugo, calabresa, cebola e orégano." },
+                { name: "02. MARGUERITA", desc: "Mussarela, molho ao sugo, tomate, menjericão e orégano" },
+                { name: "03. MILHO", desc: "Mussarela, molho ao sugo, milho, e orégano" },
+                { name: "04. MUSSARELA", desc: "Mussarela, molho ao sugo, e orégano." },
+                { name: "05. NAPOLITANA", desc: "Mussarela, molho ao sugo, tomate e orégano." },
+                { name: "06. PRESUNTO", desc: "Mussarela, molho ao sugo, presunto e orégano." },
+                { name: "07. ALHO", desc: "Mussarela, molho ao sugo, alho poró, catupiry e orégano." },
+                ]
+            },
+            {
+                category: "PIZZAS PREMIUM",
+                style: "text-red-600 border-yellow-500",
+                priceInfo: PREMIUM_PRICES,
+                items: [       
+                    { name: "08. PRESUNTO, BACON E MILHO", desc: "Mussarela, molho ao sugo, calabresa, cebola e orégano." },
+                    { name: "09. ATUM", desc: "Mussarela, molho ao sugo, bacon, milho e orégano" },
+                    { name: "10. BACOM DE MILHO", desc: "Mussarela, molho ao sugo, atum, cebola e orégano" },
+                    { name: "11. FRANGO A BOLONHESA", desc: "Mussarela, molho ao sugo, frango desfiado, molho a bolonhesa e orégano." },
+                    { name: "12. FRANGO, BACON E MILHO", desc: "Mussarela, molho ao sugo, frango desfiado, bacon, milho e orégano." },
+                    { name: "13. VEGETARIANA", desc: "Mussarela, molho ao sugo, cebola, pimentão, ervilha, azeitona, champignon, milho, tomate, palmito e orégano." },
+                    { name: "14. CHAMPIGNON", desc: "Mussarela, molho ao sugo, alho poró, catupiry e orégano." },
+                    { name: "15. PALMITO A BOLONHESA", desc: "Mussarela, molho ao sugo, palmito, molho bolonhesa e orégano." },
+                    { name: "16. ESTROGONOFE", desc: "Mussarela, molho ao sugo,frango, milho, creme de leite e orégano" },
+                    { name: "17. À MODA", desc: "Mussarela, molho ao sugo, presunto, bacon, milho, calabresa, tomate, cebola, pimentão, azeitona e orégano." },
+                    { name: "18. PORTUGUESA", desc: "Mussarela, molho ao sugo, presunto, calabres, palmito, tomate, cebola, bacon, ovos, azeitona, milho e orégano." },
+                    { name: "19. SALAMINHO", desc: "Mussarela, molho ao sugo, salaminho e orégano." },
+                    { name: "20. PEPPERONI", desc: "Mussarela, molho ao sugo, pepperoni, cebola, pimentão e azeitona." },
+                    { name: "21. BRASILEIRA", desc: "Mussarela, molho ao sugo, preseunto, frango, calabresa, palmito, milho, cebola, pimentão, tomate, azeitona, bacon e orégano." },
+                    { name: "22. QUATRO CARNES", desc: "Mussarela, molho ao sugo, presunto, calabresa, lombo canadense, bacon, cebola, pimentão, azeitona e orégano." },
+                    { name: "23. CINCO CARNES", desc: "Mussarela, molho ao sugo, presunto, calabresa, lombo canadense, bacon, frango, cebola, pimentão, azeitona, milho e orégano." },
+                ]
+            },
+            {
+                category: "PIZZAS ESPECIAIS",
+                style: "text-red-800 border-red-700",
+                priceInfo: ESPECIAL_PRICES,
+                items: [
+                { name: "24. SEIS CARNES", desc: "Mussarela, molho ao sugo, presunto, calabresa, lombo canadense, bacon, frango, carne seca, catupiry, cebola, pimentão, milho, azeitona preta, milho e orégano." },
+                { name: "25. CARNE SECA C/ CATUPIRY", desc: "Mussarela, molho ao sugo, carne seca, catupiry, azeitona preta e orégano." },
+                { name: "26. SABOR DE MINAS", desc: "Mussarela, molho ao sugo, presunto, calabresa, frango desfiado, bacon, milho, azeitona preta, palmito, ovo, catupiry e orégano." },
+                { name: "27. LOMBO C/ CHEDDAR", desc: "Mussarela, lombo canadense, cheddar e orégano." },
+                { name: "28. FRANGO C/ CHEDDAR", desc: "Mussarela, molho ao sugo, frango, cheddar e orégano." },
+                { name: "29. BACON ESPECIAL C/ CATUPIRY", desc: "Mussarela, molho ao sugo, presunto, bacon, milho, catupiry e orégano." },
+            	{ name: "30. LOMBO CANADENSE AO CATUPIRY", desc: "MUssarela, lombo canadense, catupiry e orégano." },
+                { name: "31. QUATRO QUEIJOS", desc: "Mussarela, molho ao sugo, provolone, catupiry, parmessão e orégano." },
+		        { name: "32. FRANGO AO CATUPIRY", desc: "Mussarela, molho ao sugo, frango desfiado e orégano." },
+                ]
+            }
+        ];
+
+        // --- DADOS DO CARDÁPIO DE BEBIDAS ---
+        const drinksMenuData = {
+            'Refrigerantes e Bebidas Especiais': {
+                icon: '🥤',
+                style: 'text-blue-700 border-blue-500',
+                sections: [
+                    { title: '290 ml / 350 ml (Latas)', items: [
+                        { name: 'Coca-Cola KS (290ml)', price: '7,00' },
+                        { name: 'Coca Lata', price: '8,00' },
+                        { name: 'Fanta Lata', price: '8,00' },
+                        { name: 'Guaraná Antarctica Lata', price: '8,00' }
+                    ]},
+                    { title: '600 ml / 1 Litro', items: [
+                        { name: 'Guaraná Antarctica (600ml)', price: '9,50' },
+                        { name: 'Coca-Cola (600ml)', price: '9,50' },
+                        { name: 'Mate-Couro (1L)', price: '11,00' },
+                        { name: 'Guaraná Antarctica (1L)', price: '11,00' },
+                        { name: 'Coca-Cola (1L)', price: '13,00' }
+                    ]},
+                    { title: '2 Litros', items: [
+                        { name: 'Fanta', price: '15,00' },
+                        { name: 'Guaraná Antarctica', price: '15,00' },
+                        { name: 'Guaraná Zero', price: '15,00' },
+                        { name: 'Mate-Couro', price: '15,00' },
+                        { name: 'Sprite', price: '15,00' },
+                        { name: 'Coca-Cola Zero', price: '17,00' },
+                        { name: 'Coca-Cola', price: '17,00' }
+                    ]},
+                    { title: 'Águas e Especiais', items: [
+                        { name: 'Água sem gás', price: '5,00' },
+                        { name: 'Água com gás', price: '4,00' },
+                        { name: 'H2O', price: '9,00' },
+                        { name: 'Água Tônica', price: '9,00' }
+                    ]},
+                ]
+            },
+            'Cerveja, Vinhos e Energéticos': {
+                icon: '🍺',
+                style: 'text-green-700 border-green-500',
+                sections: [
+                    { title: 'Cervejas (Long Neck / Latas)', items: [
+                        { name: 'Litrinho (Brahma e Skol)', price: '6,00' },
+                        { name: 'Stella Long Neck', price: '10,00' },
+                        { name: 'Heineken LN', price: '10,00' },
+                        { name: 'Corona LN', price: '12,00' },
+                        { name: 'Skol Latão (473ml)', price: '8,00' },
+                        { name: 'Heineken Latão (473ml)', price: '12,00' }
+                    ]},
+                    { title: 'Cervejas (Garrafa 600ml)', items: [
+                        { name: 'Skol / Brahma', price: '12,00' },
+                        { name: 'Original / Eisenbahn', price: '12,00' },
+                        { name: 'Stella / Spaten', price: '15,00' },
+                        { name: 'Heineken', price: '17,00' }
+                    ]},
+                    { title: 'Vinhos e Energéticos', items: [
+                        { name: 'Taça de vinho (600 ml)', price: '20,00' },
+                        { name: 'Garrafa de vinho', price: '35,00' },
+                        { name: 'Red Bull (250 ml)', price: '13,00' },
+                        { name: 'Monster (473 ml)', price: '13,00' }
+                    ]},
+                ]
+            }
+        };
+
+        // --- FUNÇÕES DO MODAL DE PIZZAS (CARDÁPIO COMPLETO) ---
+        function renderModalContent() {
+            const contentDiv = document.getElementById('modal-content');
+            let html = '';
+
+            // 1. Renderiza as categorias de PIZZAS
+            fullMenuData.forEach(categoryData => {
+                html += `<h4 class="text-3xl font-extrabold ${categoryData.category.includes('ESPECIAIS') ? 'premium-red-text' : 'text-gray-800'} mb-4 border-b pb-2 oswald mt-6">${categoryData.category}</h4>`;
+                
+                // Tabela de preços fixa para a categoria
+                const priceHeader = `
+                    <div class="mt-2 mb-6 p-3 bg-red-50 rounded-lg border border-red-200">
+                        <h5 class="text-sm font-bold text-gray-700 mb-2 uppercase text-center">Tamanhos e Preços (R$):</h5>
+                        <div class="grid grid-cols-4 gap-2 text-center text-sm font-extrabold premium-red-text">
+                            <div class="p-1 bg-red-100 rounded shadow-inner">Brotinho (4F): R$ ${categoryData.priceInfo.brotinho}</div>
+                            <div class="p-1 bg-red-100 rounded shadow-inner">Média (6F): R$ ${categoryData.priceInfo.media}</div>
+                            <div class="p-1 bg-red-100 rounded shadow-inner">Grande (8F): R$ ${categoryData.priceInfo.grande}</div>
+                            <div class="p-1 bg-red-100 rounded shadow-inner">Gigante (10F): R$ ${categoryData.priceInfo.gigante}</div>
+                        </div>
+                    </div>
+                `;
+                html += priceHeader;
+
+                html += '<div class="grid lg:grid-cols-2 gap-6 mb-10">';
+                categoryData.items.forEach(item => {
+                    html += `
+                        <div class="bg-white p-5 rounded-xl shadow border-l-4 ${categoryData.style.includes('yellow-500') ? 'border-yellow-500' : 'border-red-500'} flex flex-col hover:bg-gray-50 transition duration-200">
+                            <div class="flex items-start space-x-3">
+                                <span class="text-2xl mt-0.5 text-red-600">🍕</span>
+                                <div>
+                                    <p class="text-xl font-extrabold text-gray-900 mb-1 oswald">${item.name}</p>
+                                    <p class="text-gray-600 text-sm">${item.desc}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            });
+
+            // 2. Adiciona a Borda Recheada (separada no final)
+            html += `
+                <h4 class="text-3xl font-extrabold text-blue-700 mb-6 border-b pb-2 oswald mt-12 text-center section-title">
+                    ADICIONAL: BORDA RECHEADA
+                </h4>
+
+                <div class="grid md:grid-cols-2 gap-6 text-center mt-6">
+                    <!-- Card 1: Brotinho e Média -->
+                    <div class="bg-blue-50 p-6 rounded-xl shadow-lg border-t-4 border-blue-500 flex flex-col justify-between">
+                        <h5 class="text-xl font-extrabold text-blue-700 mb-6 uppercase oswald tracking-wider">Tamanhos Menores</h5>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-xl transition duration-200 border border-blue-100">
+                                <p class="text-4xl mb-2">🍕</p>
+                                <p class="text-lg font-bold text-gray-800">Brotinho (4F)</p>
+                                <p class="text-2xl font-extrabold premium-red-text mt-1">R$ 14,00</p>
+                            </div>
+                            <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-xl transition duration-200 border border-blue-100">
+                                <p class="text-4xl mb-2">🥪</p>
+                                <p class="text-lg font-bold text-gray-800">Média (6F)</p>
+                                <p class="text-2xl font-extrabold premium-red-text mt-1">R$ 18,00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Grande e Gigante -->
+                    <div class="bg-blue-50 p-6 rounded-xl shadow-lg border-t-4 border-blue-500 flex flex-col justify-between">
+                        <h5 class="text-xl font-extrabold text-blue-700 mb-6 uppercase oswald tracking-wider">Tamanhos Maiores</h5>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-xl transition duration-200 border border-blue-100">
+                                <p class="text-4xl mb-2">🍽️</p>
+                                <p class="text-lg font-bold text-gray-800">Grande (8F)</p>
+                                <p class="text-2xl font-extrabold premium-red-text mt-1">R$ 22,00</p>
+                            </div>
+                            <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-xl transition duration-200 border border-blue-100">
+                                <p class="text-4xl mb-2">🥯</p>
+                                <p class="text-lg font-bold text-gray-800">Gigante (10F)</p>
+                                <p class="text-2xl font-extrabold premium-red-text mt-1">R$ 26,00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observação da Borda Recheada -->
+                <p class="text-gray-600 italic mt-4 text-center text-sm">
+                    Recheios disponíveis: Mussarela, Catupiry ou Cheddar.
+                </p>
+            `;
+            
+            contentDiv.innerHTML = html;
+        }
+
+        function openModal() {
+            const modal = document.getElementById('menu-modal');
+            renderModalContent(); // Garante que o conteúdo está renderizado antes de abrir
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Evita a rolagem do fundo
+             // Garante que o menu mobile esteja fechado ao abrir o modal
+            const menu = document.getElementById('mobile-menu-drawer');
+            if (!menu.classList.contains('translate-x-full')) {
+                 menu.classList.add('translate-x-full');
+            }
+        }
+
+        function closeModal(event) {
+            const modal = document.getElementById('menu-modal');
+            // Verifica se o clique foi fora do conteúdo do modal ou no botão fechar
+            if (event && event.target.id !== 'menu-modal' && !event.target.classList.contains('close-button')) {
+                return;
+            }
+
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- FUNÇÕES DO NOVO MODAL DE BEBIDAS ---
+        function renderDrinksModalContent() {
+            const contentDiv = document.getElementById('drinks-modal-content');
+            let html = '';
+
+            // Card 1: Refrigerantes e Bebidas Especiais
+            const softDrinks = drinksMenuData['Refrigerantes e Bebidas Especiais'];
+            html += `
+                <div class="bg-white p-6 rounded-xl shadow-2xl border-t-8 border-blue-500 mb-10">
+                    <h4 class="text-4xl font-extrabold text-blue-700 mb-6 border-b pb-3 oswald flex items-center gap-3">
+                        ${softDrinks.icon} ${Object.keys(drinksMenuData)[0]}
+                    </h4>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            softDrinks.sections.forEach(section => {
+                const isSpecial = section.title.includes('Águas');
+                html += `
+                    <div class="bg-blue-50 p-4 rounded-lg shadow-md border-l-4 ${isSpecial ? 'border-yellow-600' : 'border-blue-300'}">
+                        <h5 class="text-xl font-bold mb-3 ${isSpecial ? 'text-yellow-800' : 'text-blue-600'} flex items-center">
+                            ${section.title}
+                        </h5>
+                        <ul class="space-y-1 text-gray-700 divide-y divide-blue-100">
+                `;
+                section.items.forEach(item => {
+                    html += `
+                        <li class="flex justify-between py-1 text-base font-medium">
+                            <span>${item.name}</span>
+                            <span class="font-extrabold premium-red-text">R$ ${item.price}</span>
+                        </li>
+                    `;
+                });
+                html += `
+                        </ul>
+                    </div>
+                `;
+            });
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            // Card 2: Cerveja, Vinhos e Energéticos
+            const alcoholicDrinks = drinksMenuData['Cerveja, Vinhos e Energéticos'];
+            html += `
+                <div class="bg-white p-6 rounded-xl shadow-2xl border-t-8 border-green-500">
+                    <h4 class="text-4xl font-extrabold text-green-700 mb-6 border-b pb-3 oswald flex items-center gap-3">
+                        ${alcoholicDrinks.icon} ${Object.keys(drinksMenuData)[1]}
+                    </h4>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            alcoholicDrinks.sections.forEach(section => {
+                const isWineOrEnergy = section.title.includes('Vinhos') || section.title.includes('Energéticos');
+
+                html += `
+                    <div class="bg-green-50 p-4 rounded-lg shadow-md border-l-4 ${isWineOrEnergy ? 'border-purple-400' : 'border-green-300'}">
+                        <h5 class="text-xl font-bold mb-3 ${isWineOrEnergy ? 'text-purple-700' : 'text-green-600'} flex items-center">
+                            ${section.title}
+                        </h5>
+                        <ul class="space-y-1 text-gray-700 divide-y divide-green-100">
+                `;
+                section.items.forEach(item => {
+                    html += `
+                        <li class="flex justify-between py-1 text-base font-medium">
+                            <span>${item.name}</span>
+                            <span class="font-extrabold premium-red-text">R$ ${item.price}</span>
+                        </li>
+                    `;
+                });
+                html += `
+                        </ul>
+                    </div>
+                `;
+            });
+            html += `
+                    </div>
+                </div>
+            `;
+
+
+            contentDiv.innerHTML = html;
+        }
+
+
+        function openDrinksModal() {
+            const modal = document.getElementById('drinks-modal');
+            renderDrinksModalContent();
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            // Garante que o menu mobile esteja fechado ao abrir o modal
+            const menu = document.getElementById('mobile-menu-drawer');
+            if (!menu.classList.contains('translate-x-full')) {
+                menu.classList.add('translate-x-full');
+            }
+        }
+
+        function closeDrinksModal(event) {
+            const modal = document.getElementById('drinks-modal');
+            // Verifica se o clique foi fora do conteúdo do modal ou no botão fechar
+            if (event && event.target.id !== 'drinks-modal' && !event.target.classList.contains('close-button')) {
+                return;
+            }
+
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+
+    <!-- Barra de Navegação Fixa (Premium) -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 premium-red text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <!-- Logo/Nome -->
+            <a href="#hero" class="text-2xl md:text-3xl font-black oswald tracking-wider">Sabor <span class="accent-gold">De Minas</span></a>
+            
+            <!-- Menu Desktop -->
+            <div class="hidden md:flex space-x-6 font-semibold">
+                <a href="#promocoes" class="hover:text-yellow-400 transition">Promoções</a>
+                <a href="#detalhes-cardapio" class="hover:text-yellow-400 transition">Outros Pratos</a>
+                <a href="javascript:void(0)" onclick="openModal()" class="hover:text-yellow-400 transition font-bold">🍕 Cardápio de Pizzas</a>
+                <a href="javascript:void(0)" onclick="openDrinksModal()" class="hover:text-yellow-400 transition font-bold">🍺 Bebidas e Cervejas</a>
+                <a href="#contato" class="hover:text-yellow-400 transition">Contato</a>
+            </div>
+
+            <!-- Botão de Pedido Rápido (Desktop) -->
+            <button onclick="openWhatsApp()" class="hidden md:block accent-gold-bg text-gray-900 font-bold py-2 px-6 rounded-full transition duration-300 hover:scale-105 shadow-lg hover:shadow-2xl">
+                PEDIR AGORA
+            </button>
+            
+            <!-- NOVO: Botões Mobile (WhatsApp e Hamburguer) -->
+            <div class="md:hidden flex items-center space-x-3">
+                <!-- Mini WhatsApp Button -->
+                <button onclick="openWhatsApp()" class="accent-gold-bg text-gray-900 font-bold py-1.5 px-3 rounded-full shadow-md text-sm">
+                    Pedido 💬
+                </button>
+                <!-- Hamburger Icon -->
+                <button id="menu-toggle-btn" onclick="toggleMobileMenu()" class="text-3xl text-white hover:text-yellow-400 transition">
+                    ☰
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- NOVO: Menu Off-Canvas para Mobile -->
+    <div id="mobile-menu-drawer" class="fixed top-0 right-0 w-full max-w-xs h-full premium-red z-[1002] transform translate-x-full transition-transform duration-300 ease-in-out shadow-2xl md:hidden">
+        <div class="p-6">
+            <div class="flex justify-between items-center border-b border-yellow-400 pb-4 mb-8">
+                <h2 class="text-2xl font-black oswald text-white">Sabor <span class="accent-gold">De Minas</span></h2>
+                <button onclick="toggleMobileMenu()" class="text-4xl text-white hover:text-yellow-400 transition">
+                    &times;
+                </button>
+            </div>
+
+            <nav class="flex flex-col space-y-6 text-xl font-bold text-white">
+                <a href="#hero" onclick="toggleMobileMenu()" class="hover:text-yellow-400 transition border-b border-red-800 pb-2">Início</a>
+                <a href="#promocoes" onclick="toggleMobileMenu()" class="hover:text-yellow-400 transition border-b border-red-800 pb-2">Promoções</a>
+                <a href="#detalhes-cardapio" onclick="toggleMobileMenu()" class="hover:text-yellow-400 transition border-b border-red-800 pb-2">Outros Pratos</a>
+                <a href="#contato" onclick="toggleMobileMenu()" class="hover:text-yellow-400 transition border-b border-red-800 pb-2">Contato</a>
+            </nav>
+
+            <div class="mt-10 border-t border-yellow-400 pt-6 space-y-4">
+                <p class="text-sm font-semibold text-gray-300 uppercase tracking-widest">Cardápios Detalhados</p>
+                <!-- Botão para Cardápio de Pizzas (Modal) -->
+                <button onclick="openModal(); toggleMobileMenu();" class="w-full text-left font-bold py-3 px-4 rounded-lg bg-red-700 hover:bg-red-800 transition text-white shadow-lg flex items-center">
+                    🍕 Cardápio de Pizzas
+                </button>
+
+                <!-- Botão para Cardápio de Bebidas (Modal) -->
+                <button onclick="openDrinksModal(); toggleMobileMenu();" class="w-full text-left font-bold py-3 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 transition text-white shadow-lg flex items-center">
+                    🍺 Bebidas e Cervejas
+                </button>
+            </div>
+
+            <!-- CTA Final no Menu Mobile -->
+            <div class="mt-12">
+                <button onclick="openWhatsApp(); toggleMobileMenu();" class="w-full accent-gold-bg text-gray-900 font-extrabold py-3 rounded-full transition duration-300 hover:scale-[1.02] shadow-xl uppercase">
+                    FAZER PEDIDO JÁ!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="pt-0"> <!-- Removido padding superior pois o hero agora cuida disso -->
+
+        <!-- 1. Seção Hero (Foco, Imagem Premium) -->
+        <section id="hero" class="text-white shadow-2xl">
+            <div class="container mx-auto px-4 text-center flex flex-col items-center max-w-5xl">
+                <!-- Tagline Premium -->
+                <p class="text-xl md:text-2xl font-light mb-3 tracking-widest uppercase accent-gold border-b-2 border-yellow-400 pb-1">PIZZARIA TRADICIONAL & GOURMET</p>
+                
+                <!-- Título Impactante -->
+                <h1 class="oswald text-5xl md:text-7xl font-extrabold mb-6 leading-tight tracking-tight drop-shadow-lg">
+                    A <span class="text-yellow-300">Autêntica Pizza</span> Artesanal de 
+                    <span class="text-yellow-300">Contagem</span>
+                </h1>
+                
+                
+                <!-- Chamada de Valor -->
+                <p class="text-lg md:text-xl mb-10 font-medium max-w-3xl drop-shadow-md">
+                    Descubra o sabor inconfundível dos ingredientes de Minas Gerais em nossa massa de fermentação lenta. Qualidade, rapidez e o melhor custo-benefício.
+                </p>
+
+                <!-- Botão CTA Principal -->
+                <button onclick="openWhatsApp()" 
+                    class="accent-gold-bg hover:bg-yellow-500 text-gray-900 font-extrabold py-4 px-16 rounded-full 
+                        text-xl md:text-2xl uppercase transition duration-300 transform hover:scale-105 
+                        shadow-2xl tracking-wider animate-pulse hover:shadow-[0_0_25px_6px_rgba(234,179,8,0.8)] inline-flex items-center">
+                    
+                    <!-- Ícone WhatsApp -->
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-7 h-7 mr-3 text-green-600">
+                        <path d="M12 2C6.48 2 2 6.19 2 11.5c0 2.04.66 3.93 1.79 5.49L2 22l5.21-1.63A10.1 10.1 0 0 0 12 21c5.52 0 10-4.19 10-9.5S17.52 2 12 2zm0 17c-1.7 0-3.29-.5-4.63-1.36l-.33-.2-3.09.97.99-3-.21-.32A7.44 7.44 0 0 1 4.5 11.5c0-4.14 3.58-7.5 8-7.5s8 3.36 8 7.5-3.58 7.5-8 7.5z"/>
+                    </svg>
+                    FAÇA SEU PEDIDO AGORA            
+                </button>
+            </div>
+        </section>
+
+        
+        <!-- 2. Seção de Promoções (Em Destaque) -->
+        <section id="promocoes" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4">
+                <h3 class="text-4xl font-bold text-center mb-16 text-gray-800 section-title oswald">🔥 Ofertas Especiais da Semana</h3>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Promoção 1 -->
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-xl border-l-8 border-yellow-500 flex flex-col items-center text-center transition duration-300 hover:shadow-2xl transform hover:-translate-y-1">
+                        <span class="text-5xl mb-3">👑</span>
+                        <h4 class="text-2xl font-bold mb-2 text-gray-800 oswald">Combo Família Gigante</h4>
+                        <p class="text-lg text-gray-600 mb-4 font-semibold">Pizza Gigante (10 fatias) + Refri 2L</p>
+                        <p class="text-5xl font-extrabold oferta-price-color mb-6">R$ 96,00</p>
+                        <button onclick="openWhatsApp('Quero o Combo Família Gigante (R$ 96,00)!')" class="w-full premium-red hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg uppercase">
+                            Garantir Oferta
+                        </button>
+                    </div>
+
+                    <!-- Promoção 2 -->
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-xl border-l-8 border-red-600 flex flex-col items-center text-center transition duration-300 hover:shadow-2xl transform hover:-translate-y-1">
+                        <span class="text-5xl mb-3">👨‍👩‍👧‍👦</span>
+                        <h4 class="text-2xl font-bold mb-2 text-gray-800 oswald">Combo Econômico</h4>
+                        <p class="text-lg text-gray-600 mb-4 font-semibold">Pizza Grande (8 fatias) + Refri 2L</p>
+                        <p class="text-5xl font-extrabold oferta-price-color mb-6">R$ 71,00</p>
+                        <button onclick="openWhatsApp('Quero o Combo Econômico (R$ 71,00)!')" class="w-full premium-red hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg uppercase">
+                            Garantir Oferta
+                        </button>
+                    </div>
+
+                    <!-- Promoção 3 -->
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-xl border-l-8 border-blue-500 flex flex-col items-center text-center transition duration-300 hover:shadow-2xl transform hover:-translate-y-1">
+                        <span class="text-5xl mb-3">🏃</span>
+                        <h4 class="text-2xl font-bold mb-2 text-gray-800 oswald">Pizza de Lanche Rápido</h4>
+                        <p class="text-lg text-gray-600 mb-4 font-semibold">Pizza de 4 fatias (Brotinho) - Sabores Selecionados</p>
+                        <p class="text-5xl font-extrabold oferta-price-color mb-6">R$ 19,90</p>
+                        <button onclick="openWhatsApp('Quero a Pizza de 4 fatias (R$ 19,90)!')" class="w-full premium-red hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg transition duration-300 shadow-lg uppercase">
+                            Garantir Oferta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botões centralizados para abrir os modais -->
+                <div class="text-center mt-16 space-y-4 md:space-y-0 md:space-x-6">
+                    <!-- Botão 1: Cardápio de Pizzas (Mantido) -->
+                    <button onclick="openModal()" 
+                        class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-10 rounded-full 
+                        shadow-xl text-lg uppercase transition duration-300 
+                        transform hover:scale-105">
+                        VER TODOS OS SABORES (PIZZAS)
+                    </button>
+                    <!-- Botão 2: Bebidas (Novo) -->
+                    <button onclick="openDrinksModal()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-full 
+                        shadow-xl text-lg uppercase transition duration-300 
+                        transform hover:scale-105">
+                        🥤 CARDÁPIO DE BEBIDAS
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Seção de Descrição Detalhada do Cardápio (OUTROS PRATOS) -->
+        <section id="detalhes-cardapio" class="py-16 md:py-24 bg-gray-100">
+            <div class="container mx-auto px-4">
+                <h3 class="text-4xl font-bold text-center mb-16 text-gray-800 section-title oswald">🍝 Nossos Outros Pratos e Acompanhamentos</h3>
+                                
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mt-6">
+                    <!-- Card 1: Massas & Pratos -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-red-700">
+                        <h5 class="text-center text-3xl font-extrabold mb-8 text-red-700 oswald uppercase tracking-wider border-b pb-2">
+                            🍝 Massas Especiais
+                        </h5>
+                        <ul class="divide-y divide-gray-200 text-gray-700 space-y-2">
+                            <li class="flex justify-between py-2 items-start">
+                                <span class="text-base font-bold">Lasanha Bolonhesa Pequena (1Kg)</span>
+                                <span class="premium-red-text text-lg font-extrabold">R$ 57,00</span>
+                            </li>
+                            <li class="flex justify-between py-2 items-start">
+                                <span class="text-base font-bold">Lasanha Frango à Bolonhesa (1Kg)</span>
+                                <span class="premium-red-text text-lg font-extrabold">R$ 72,00</span>
+                            </li>
+                            <li class="flex justify-between py-2 items-start">
+                                <span class="text-base font-bold">Canelone Pequeno (1Kg)</span>
+                                <span class="premium-red-text text-lg font-extrabold">R$ 72,00</span>
+                            </li>
+                            <li class="flex justify-between py-2 items-start">
+                                <span class="text-base font-bold">Espaguete Completo Grande</span>
+                                <span class="premium-red-text text-lg font-extrabold">R$ 57,00</span>
+                            </li>
+                            <li class="flex justify-between py-2 items-start">
+                                <span class="text-base font-bold">Espaguete Simples (P/ 2 Pessoas)</span>
+                                <span class="premium-red-text text-lg font-extrabold">R$ 57,00</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- CARD 2: Porções -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-orange-700">
+                        <h5 class="text-center text-3xl font-extrabold mb-8 text-orange-700 oswald uppercase tracking-wider border-b pb-2">
+                            🍟 Porções
+                        </h5>
+                        <ul class="divide-y divide-gray-200 text-gray-700 space-y-2">
+                            <li class="py-2">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-base font-bold">Batata Frita (300gr)</span>
+                                    <span class="premium-red-text text-lg font-extrabold">R$ 38,00</span>
+                                </div>
+                                <p class="text-xs text-gray-500 italic">Com Bacon e Cheddar.</p>
+                            </li>
+                            <li class="py-2">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-base font-bold">Batata Frita (500gr)</span>
+                                    <span class="premium-red-text text-lg font-extrabold">R$ 48,00</span>
+                                </div>
+                                <p class="text-xs text-gray-500 italic">Com Bacon e Cheddar.</p>
+                            </li>
+                            <li class="py-2">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-base font-bold">Contra Filé com Fritas (Porção Média)</span>
+                                    <span class="premium-red-text text-lg font-extrabold">R$ 76,00</span>
+                                </div>
+                                <p class="text-xs text-gray-500 italic">350gr Contra Filé, 350gr Fritas, Mussarela.</p>
+                            </li>
+                            <li class="py-2">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-base font-bold">Contra Filé com Fritas (Porção Grande)</span>
+                                    <span class="premium-red-text text-lg font-extrabold">R$ 96,00</span>
+                                </div>
+                                <p class="text-xs text-gray-500 italic">550gr Contra Filé, 550gr Fritas, Mussarela.</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- CARD 3: Pães de Alho -->
+                    <div class="bg-white p-6 rounded-xl shadow-xl border-t-4 border-purple-700">
+                        <h5 class="text-center text-3xl font-extrabold mb-8 text-purple-700 oswald uppercase tracking-wider border-b pb-2">
+                            🥖 Pães de Alho
+                        </h5>
+                        
+                        <!-- Tabela de Preços -->
+                        <div class="bg-purple-50 p-4 rounded-lg mb-6 shadow-inner text-center">
+                            <p class="text-sm font-bold text-gray-800 border-b border-purple-200 pb-2">PREÇOS</p>
+                            <div class="flex justify-between text-base font-extrabold text-purple-700 pt-2">
+                                <span>Segunda à Quinta:</span>
+                                <span class="premium-red-text">R$ 5,99</span>
+                            </div>
+                            <div class="flex justify-between text-base font-extrabold text-red-700 mt-1">
+                                <span>Sexta à Domingo:</span>
+                                <span class="premium-red-text">R$ 10,00</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Sabores -->
+                        <h6 class="text-lg font-bold text-gray-800 mb-3 border-b pb-1">Sabores de Pão de Alho:</h6>
+                        <ul class="text-gray-700 space-y-1 text-sm grid grid-cols-2 gap-x-4">
+                            <li>• Alho Poró com Queijo</li>
+                            <li>• Alho com Queijo</li>
+                            <li>• Tomate com Provolone</li>
+                            <li>• Quatro Queijos</li>
+                            <li>• Bacon com Cheddar</li>
+                            <li>• Frango com Requeijão</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 4. Depoimentos / Prova Social (3 Colunas) -->
+        <section id="depoimentos" class="py-16 md:py-24 premium-red bg-opacity-95 text-white">
+            <div class="container mx-auto px-4">
+                <h3 class="text-4xl font-bold text-center mb-16 accent-gold section-title oswald">⭐️ O Que Dizem Nossos Clientes</h3>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Depoimento 1 -->
+                    <div class="bg-white p-6 rounded-xl shadow-2xl border-l-4 border-yellow-500 text-gray-800">
+                        <p class="text-2xl mb-2 accent-gold">⭐⭐⭐⭐⭐</p>
+                        <p class="italic">"Sabor imbatível e a massa é perfeita. Pedido sempre chega em 30-40 minutos, super quentinho. A melhor opção de Contagem!"</p>
+                        <p class="mt-4 font-extrabold text-gray-900">- Ana P.</p>
+                    </div>
+                    
+                    <!-- Depoimento 2 -->
+                    <div class="bg-white p-6 rounded-xl shadow-2xl border-l-4 border-yellow-500 text-gray-800">
+                        <p class="text-2xl mb-2 accent-gold">⭐⭐⭐⭐⭐</p>
+                        <p class="italic">"O atendimento via WhatsApp é rápido e atencioso. A pizza Carne Seca com Catupiry é fora de série. Recomendo a todos!"</p>
+                        <p class="mt-4 font-extrabold text-gray-900">- João V.</p>
+                    </div>
+
+                    <!-- Depoimento 3 -->
+                    <div class="bg-white p-6 rounded-xl shadow-2xl border-l-4 border-yellow-500 text-gray-800">
+                        <p class="text-2xl mb-2 accent-gold">⭐⭐⭐⭐⭐</p>
+                        <p class="italic">"Qualidade excelente e o preço é justo. As promoções de combo são ótimas para a família. Simplesmente a melhor pizzaria da região."</p>
+                        <p class="mt-4 font-extrabold text-gray-900">- Eduardo Luiz</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Localização e Contato (Com Mapa) -->
+        <section id="contato" class="py-16 md:py-24 bg-gray-900 text-white">
+            <div class="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+                
+                <!-- Informações e CTA Final -->
+                <div>
+                    <h3 class="text-4xl font-bold mb-6 oswald accent-gold">Entre em Contato Conosco</h3>
+                    <p class="text-lg mb-8 text-gray-300">Estamos prontos para atender seu pedido com a rapidez e qualidade que você merece.</p>
+                    
+                    <button onclick="openWhatsApp()" class="accent-gold-bg hover:bg-yellow-500 text-gray-900 font-extrabold py-4 px-12 rounded-full text-xl uppercase transition duration-300 transform hover:scale-105 shadow-2xl tracking-wider mb-8">
+                        PEÇA AGORA PELO WHATSAPP
+                    </button>
+                    
+                    <div class="space-y-4 mt-8 text-gray-300">
+                        <p class="text-xl font-bold border-b border-gray-700 pb-2">Horário de Atendimento:</p>
+                        <p class="text-2xl font-extrabold accent-gold">Segunda a Domingo: 17:30 às 00:00</p>
+                        
+                        <p class="text-xl font-bold pt-4 border-b border-gray-700 pb-2">Localização:</p>
+                        <p>📍 Av. Marte 1104, Jardim Riacho das Pedras, Contagem, MG</p>
+                        <p>📞 (31) 99550-0122 (Principal)</p>
+                        <p>📞 (31) 99806-8273 (Secundário)</p>
+                    </div>
+                </div>
+
+                <!-- Mapa -->
+                <div id="map-container" class="md:col-span-1">
+                    <h4 class="text-2xl font-bold mb-4 accent-gold oswald">🗺️ Nossa Localização</h4>
+                    <iframe 
+                        id="google-map"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3749.882201991436!2d-44.05862122388436!3d-19.971455639602556!2m3!1f0!2f0!0f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xa6be4b0c32809f%3A0x6bbb331c930cdb3a!2sAv.%20Marte%2C%201104%20-%20Jardim%20Riacho%20das%20Pedras%2C%20Contagem%20-%20MG%2C%2032241-160!5e0!3m2!1spt-BR!2sbr!4v1764183429109!5m2!1spt-BR!2sbr" 
+                        frameborder="0" 
+                        style="border:0;"
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade"
+                        class="rounded-xl shadow-2xl w-full h-[300px] md:h-auto">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Botão Flutuante do WhatsApp -->
+    <a href="javascript:void(0)" onclick="openWhatsApp('Olá, gostaria de fazer meu pedido agora!')" class="whatsapp-float" title="Fazer Pedido por WhatsApp">
+        <span class="whatsapp-icon">💬</span>
+    </a>
+
+
+    <!-- Rodapé Final -->
+    <footer class="bg-gray-800 text-gray-400 py-6">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>©
+            2025 Pizzaria Sabor De Minas. Todos os direitos reservados. Design Profissional e Responsivo.</p>
+            <div class="flex justify-center space-x-4 mt-3">
+                <a href="https://www.facebook.com/people/Pizzaria-Sabor-De-Minas/100076584316085/" target="_blank" class="hover:text-white transition">Facebook</a>
+                <a href="https://www.instagram.com/sabordeminaspizza" target="_blank" class="hover:text-white transition">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal para o Cardápio Detalhado de Pizzas -->
+    <div id="menu-modal" class="hidden fixed inset-0 z-[1001] bg-gray-900 bg-opacity-85 flex items-center justify-center p-4" onclick="closeModal(event)">
+        <div class="bg-gray-100 rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto transform transition-all duration-300" onclick="event.stopPropagation()">
+            <div class="sticky top-0 premium-red text-white p-5 rounded-t-xl flex justify-between items-center z-10">
+                <h2 class="text-3xl font-bold oswald">🍕 Cardápio de Pizzas Sabor De Minas</h2>
+                <button onclick="closeModal()" class="close-button text-3xl font-extrabold hover:text-yellow-400 transition-colors">
+                    ×
+                </button>
+            </div>
+            <div id="modal-content" class="p-6 md:p-10">
+                <!-- Conteúdo do cardápio de pizzas e borda recheada será injetado aqui pelo JS -->
+                <p class="text-center text-gray-500">O cardápio está sendo carregado...</p>
+            </div>
+            <div class="p-5 border-t border-gray-200 text-center rounded-b-xl">
+                <button onclick="openWhatsApp('Olá, vi o cardápio completo de pizzas e gostaria de fazer meu pedido!')" class="premium-red hover:bg-red-800 text-white font-bold py-3 px-8 rounded-full transition duration-300 shadow-md uppercase">
+                    Fazer Pedido Agora via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para o Cardápio de Bebidas -->
+    <div id="drinks-modal" class="hidden fixed inset-0 z-[1001] bg-gray-900 bg-opacity-85 flex items-center justify-center p-4" onclick="closeDrinksModal(event)">
+        <div class="bg-gray-100 rounded-xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto transform transition-all duration-300" onclick="event.stopPropagation()">
+            <div class="sticky top-0 bg-blue-800 text-white p-5 rounded-t-xl flex justify-between items-center z-10">
+                <h2 class="text-3xl font-bold oswald">🥤 Cardápio Completo de Bebidas</h2>
+                <button onclick="closeDrinksModal()" class="close-button text-3xl font-extrabold hover:text-yellow-400 transition-colors">
+                    ×
+                </button>
+            </div>
+            <div id="drinks-modal-content" class="p-6 md:p-10">
+                <!-- Conteúdo do cardápio de bebidas será injetado aqui pelo JS -->
+                <p class="text-center text-gray-500">O cardápio de bebidas está sendo carregado...</p>
+            </div>
+            <div class="p-5 border-t border-gray-200 text-center rounded-b-xl">
+                <button onclick="openWhatsApp('Olá, gostaria de adicionar algumas bebidas ao meu pedido!')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full transition duration-300 shadow-md uppercase">
+                    Pedir Bebidas via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
